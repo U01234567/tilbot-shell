@@ -47,7 +47,10 @@ def ask(narrative: Settings, prompt: str) -> str:
     headers = {"Content-Type": "application/json"}
     if settings.MODEL_API_KEY:
         headers["Authorization"] = f"Bearer {settings.MODEL_API_KEY}"
-    body = json.dumps({"model": narrative.model, "messages": [{"role": "user", "content": prompt}]}).encode()
+    payload = {"model": narrative.model, "messages": [{"role": "user", "content": prompt}]}
+    if narrative.server == "ollama":  # no thinking first: it isn't part of the story, and the participant waits for it
+        payload["reasoning_effort"] = "none"
+    body = json.dumps(payload).encode()
     request = urllib.request.Request(f"{narrative.url.rstrip('/')}/v1/chat/completions", body, headers)
     with urllib.request.urlopen(request, timeout=narrative.seconds) as response:
         text = json.load(response)["choices"][0]["message"]["content"].strip()
