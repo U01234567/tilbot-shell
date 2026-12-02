@@ -151,7 +151,7 @@ Some data goes by itself: sign-in attempts after 15 minutes, expired sign-in ses
 
 ## On a server
 
-Not described yet. `compose.yaml` is written for it (`SHELL_ENV=production`, a real `SHELL_HOST` and `BOT_HOST`, ports 80 and 443 open so Caddy can get certificates), but it has not been done once. The first deployment will write this section.
+A server needs `SHELL_ENV=production`, a real `SHELL_HOST` and `BOT_HOST`, and ports 80 and 443 open so Caddy can get certificates.
 
 Both dashboards are on port 8081 of the server itself, never on the internet. From your own computer, open an SSH tunnel and leave it running:
 
@@ -162,6 +162,8 @@ ssh -L 8081:127.0.0.1:8081 you@your-server
 Then http://127.0.0.1:8081/researcher/ and http://127.0.0.1:8081/dashboard on your computer are the server's. Don't open port 8081 in the server's firewall: the tunnel is the way in.
 
 The server and your laptop run the same project folder. Two things may differ, and both stay out of the shared files. A graphics card, or anything else only the server has, goes in `project/compose.production.yaml`, which is used only with `SHELL_ENV=production`. A different language model goes in each computer's `.env` as `NARRATIVE_MODEL`, for example a large one on the server and `narrative.toml`'s small one on the laptop. So a fix is made and tested on the laptop, then copied to the server.
+
+Docker keeps its data in two places, and on a server with a small system disk both belong on the large data disk, before the first `up`. Volumes, such as the databases and a language model, follow `data-root` in `/etc/docker/daemon.json`. Images follow containerd's `root` in `/etc/containerd/config.toml`, which Docker uses for them since version 29. Moving only the first can fill the system disk with images.
 
 ## Keys
 
